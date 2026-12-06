@@ -1,5 +1,4 @@
 node_modules
 .next
 src/components/brand/mark-data.ts
-supabase
 *.md

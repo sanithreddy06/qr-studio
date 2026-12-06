@@ -29,9 +29,11 @@ async function authorize(request: Request, ctx: Context) {
   }
   const token = bearer(request);
   const link = token ? await getAuthorizedLink(slug, token) : null;
-  if (!link) return { response: error("Code not found, or this browser doesn't have access to it.", 404) };
-  return { link };
+  if (!link) return { response: notFound() };
+  return { link, token };
 }
+
+const notFound = () => error("Code not found, or this browser doesn't have access to it.", 404);
 
 function handle(err: unknown) {
   if (err instanceof ServiceUnavailableError) return error(err.message, 503);
@@ -69,7 +71,8 @@ export async function PATCH(request: Request, ctx: Context) {
     }
     if (Object.keys(patch).length === 0) return error("Nothing to update.", 400);
 
-    const link = await updateLink(auth.link.slug, patch);
+    const link = await updateLink(auth.link.slug, auth.token, patch);
+    if (!link) return notFound();
     return json({ link });
   } catch (err) {
     return handle(err);
@@ -80,7 +83,7 @@ export async function DELETE(request: Request, ctx: Context) {
   try {
     const auth = await authorize(request, ctx);
     if ("response" in auth) return auth.response;
-    await deleteLink(auth.link.slug);
+    if (!(await deleteLink(auth.link.slug, auth.token))) return notFound();
     return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     return handle(err);

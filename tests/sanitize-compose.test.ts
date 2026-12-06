@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { composeArtwork, escapeXml } from "@/lib/qr/compose";
-import { DEFAULT_DESIGN, TEMPLATES, applyTemplate, contrastRatio, contrastReport, normalizeDesign } from "@/lib/qr/design";
+import {
+  DEFAULT_DESIGN,
+  TEMPLATES,
+  applyTemplate,
+  contrastRatio,
+  contrastReport,
+  normalizeDesign,
+} from "@/lib/qr/design";
 import { sanitizeSvg } from "@/lib/security/upload";
 
 describe("SVG logo sanitising", () => {
@@ -16,13 +23,17 @@ describe("SVG logo sanitising", () => {
 
   it("removes scripts, handlers, foreign content and external references", () => {
     const clean = sanitizeSvg(evil);
-    expect(clean).not.toMatch(/script|onload|onclick|foreignObject|iframe|javascript:|tracker\.example|evil\.example|<use/i);
+    expect(clean).not.toMatch(
+      /script|onload|onclick|foreignObject|iframe|javascript:|tracker\.example|evil\.example|<use/i,
+    );
     expect(clean).toContain("<circle");
     expect(clean).toMatch(/^<svg/);
   });
 
   it("adds a viewBox and size when missing", () => {
-    const clean = sanitizeSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20"/></svg>`);
+    const clean = sanitizeSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20"/></svg>`,
+    );
     expect(clean).toContain('viewBox="0 0 40 20"');
   });
 
@@ -41,7 +52,10 @@ describe("artwork composition", () => {
   });
 
   it("adds a label band and escapes label text", () => {
-    const design = { ...DEFAULT_DESIGN, frame: { ...DEFAULT_DESIGN.frame, style: "label-bottom" as const, text: `<b>&"Scan"` } };
+    const design = {
+      ...DEFAULT_DESIGN,
+      frame: { ...DEFAULT_DESIGN.frame, style: "label-bottom" as const, text: `<b>&"Scan"` },
+    };
     const art = composeArtwork({ qrSvg, qrSize: 1000, margin: 80, design });
     expect(art.height).toBeGreaterThan(art.width);
     expect(art.svg).toContain("&lt;b&gt;&amp;&quot;Scan&quot;");

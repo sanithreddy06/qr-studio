@@ -33,8 +33,7 @@ export function ColorField({
     if (HEX.test(v)) {
       if (v.toLowerCase() !== value.toLowerCase()) onChange(v.toLowerCase());
       setDraft(v.toLowerCase());
-    }
-    else setDraft(value);
+    } else setDraft(value);
   };
 
   return (

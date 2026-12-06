@@ -80,7 +80,7 @@ Upload or paste a CSV of up to 1,000 rows, map its columns to the fields of any 
 
 <img src="docs/screenshots/dynamic.png" alt="A newly created dynamic code with its short link, scan count, and controls to change the destination" />
 
-A dynamic code points at a short link such as `qr.saisanith.in/r/k7Hq2mPa`, so the destination can be changed after the code is printed. There is no account. Creating a link returns a private management link that only your browser keeps. Scan counts are recorded as a single number per link, with no visitor data.
+A dynamic code points at a short link such as `qr.saisanith.in/r/k7Hq2mPa`, so the destination can be changed, paused or deleted after the code is printed. Links are stored in a Turso database. There is no account. Creating a link returns a private management link that only your browser keeps. Scan counts are recorded as a single number per link, with no visitor data.
 
 ### History
 
@@ -100,8 +100,8 @@ Every code you export is saved in your browser. You can search it, reopen a code
 - Dynamic destinations must be public `http` or `https` addresses. Private and loopback IP ranges, local hostnames, embedded credentials, unusual ports and loops back into the site are rejected, both when saved and again at redirect time.
 - Uploaded SVG logos are sanitised with DOMPurify (no scripts, event handlers, `foreignObject` or external references). Raster logos are identified by their magic bytes and re-encoded.
 - Management tokens are 256-bit random values. Only their SHA-256 hashes are stored, and they are compared in constant time.
-- The database has row level security enabled with no public policies. Only the server, using a secret key that never reaches the browser, can read or write it.
-- Rate limits are enforced in Postgres and keyed by an HMAC of the client address, so raw IP addresses are never stored.
+- The database is reachable only from server code, with credentials that never reach the browser. Every query is parameterised, and updates and deletes are scoped to the token holder's own record.
+- Rate limits are enforced in the database, so they hold across serverless instances, and are keyed by an HMAC of the client address, so raw IP addresses are never stored.
 - A strict Content Security Policy, `frame-ancestors 'none'`, HSTS and a no-referrer policy on pages that carry private data in the URL.
 
 More detail is in [docs/SECURITY.md](docs/SECURITY.md).
@@ -121,25 +121,26 @@ flowchart LR
     API[/api/dynamic route handlers/]
     RD[/r/slug redirect/]
   end
-  subgraph Supabase
-    DB[(Postgres + RLS)]
+  subgraph Turso
+    DB[(libSQL)]
   end
   UI -- dynamic codes only --> API
   API --> DB
   RD --> DB
 ```
 
-The app is a Next.js App Router project. Pages are statically prerendered, and all QR work happens on the client. Three small route handlers and one redirect route are the only server code, and they talk to Supabase with a server-only key. The design is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The app is a Next.js App Router project. Pages are statically prerendered, and all QR work happens on the client. Three small route handlers and one redirect route are the only server code, and they talk to a Turso database with a server-only token. The design is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Built with
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Radix UI primitives in the shadcn/ui style · qr-code-styling · qrcode-generator · ZXing · React Hook Form · Zod · pdf-lib · Papa Parse · JSZip · DOMPurify · fflate · Supabase · Vercel
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Radix UI primitives in the shadcn/ui style · qr-code-styling · qrcode-generator · ZXing · React Hook Form · Zod · pdf-lib · Papa Parse · JSZip · DOMPurify · fflate · Turso (libSQL) · Vercel
 
 ## Quality
 
-- 121 unit tests, including round trips that encode every content type, render a QR matrix and decode it again with ZXing.
-- 17 end-to-end Playwright tests on a production build, covering every export format, logo upload, SVG sanitisation, bulk ZIP and PDF generation, hosted pages, the full dynamic code lifecycle against Postgres, and phone layouts.
-- A 27-check script that probes the dynamic API, including attempts to read the database directly with the public key.
+- 147 unit tests, including round trips that encode every content type, render a QR matrix and decode it again with ZXing.
+- 17 end-to-end Playwright tests on a production build, covering every export format, logo upload, SVG sanitisation, bulk ZIP and PDF generation, hosted pages, the full dynamic code lifecycle against a live database over the Turso protocol, and phone layouts.
+- Dynamic code tests that run every operation against both an embedded SQLite file and the HTTP protocol Turso uses, including concurrent scans, persistence across fresh instances, wrong credentials and database outages.
+- A 30-check script that probes a deployed dynamic API end to end.
 
 See [docs/TESTING.md](docs/TESTING.md).
 
@@ -153,7 +154,7 @@ See [docs/TESTING.md](docs/TESTING.md).
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Dynamic codes and Supabase setup](docs/DYNAMIC_QR.md)
+- [Dynamic codes and Turso setup](docs/DYNAMIC_QR.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Security](docs/SECURITY.md)
 - [Testing](docs/TESTING.md)

@@ -21,9 +21,8 @@ src/
     bulk/            CSV parsing, mapping and row building
     storage/         IndexedDB history, presets, drafts, dynamic link references
     security/        URL rules, SVG and image upload handling
-    server/          Environment, Supabase access, rate limiting (server-only)
-supabase/migrations/ Database schema and functions
-scripts/             Brand asset generator, dynamic API verification
+    server/          Environment, Turso client, schema, rate limiting (server-only)
+scripts/             Brand asset generator, database migration, dynamic API verification
 tests/ e2e/          Vitest unit tests and Playwright end-to-end tests
 ```
 
@@ -54,7 +53,7 @@ Links pages, signature cards, menus, product pages, event pages and app download
 
 ## Server
 
-The only server code is in `src/app/api`, `src/app/r` and `src/lib/server`. It uses `supabase-js` with a secret key, imports `server-only` so it cannot be bundled into client code, reads JSON bodies of at most 8 KB, and returns uniform errors. See [DYNAMIC_QR.md](DYNAMIC_QR.md) for the data model.
+The only server code is in `src/app/api`, `src/app/r` and `src/lib/server`. It uses `@libsql/client` to reach a Turso database with a server-only token, imports `server-only` so it cannot be bundled into client code, reads JSON bodies of at most 8 KB, and returns uniform errors. One client is created per server instance and reused across requests. The schema is applied idempotently before the instance's first query; any database failure becomes a `503` rather than a crash. See [DYNAMIC_QR.md](DYNAMIC_QR.md) for the data model.
 
 ## Brand assets
 

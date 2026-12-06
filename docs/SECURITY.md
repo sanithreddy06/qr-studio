@@ -18,12 +18,12 @@ QR Studio has two kinds of exposure. Its pages accept user content (text, URLs, 
 - Management tokens are 32 random bytes. Only SHA-256 hashes are stored, and comparisons use `timingSafeEqual`.
 - An unknown slug and a wrong token return the same `404`.
 - Request bodies must be JSON and at most 8 KB.
-- Rate limits are enforced in Postgres with fixed windows, keyed by an HMAC-SHA-256 of the client address under `RATE_LIMIT_SECRET`.
+- Rate limits are enforced in the database with fixed windows, counted by a single atomic upsert,, keyed by an HMAC-SHA-256 of the client address under `RATE_LIMIT_SECRET`.
 - Redirects use `302` with `no-store`, `no-referrer` and `X-Robots-Tag: noindex`.
 
 ## Database
 
-Row level security is enabled with no policies, privileges are revoked from the public roles, and the database functions can be executed only by `service_role`. The secret key is read only in server modules marked `server-only`. The verification script confirms that the public key cannot read or write anything.
+The Turso database has no public access path: the browser never receives its URL or token, and the only way in is through the route handlers. `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are read only in server modules marked `server-only`. Every query is parameterised; the only dynamic SQL is the list of columns in an update, chosen from a fixed set. Updates and deletes include the token hash in their `WHERE` clause. `CHECK` constraints in a `STRICT` schema repeat the application's validation rules. There is no endpoint that lists codes. Database errors are logged with their code and a truncated message only, never the URL or token.
 
 ## HTTP headers
 

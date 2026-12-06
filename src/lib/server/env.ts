@@ -1,31 +1,53 @@
 import "server-only";
 
+export interface DatabaseConfig {
+  url: string;
+  authToken?: string;
+}
+
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 /**
- * Server-only configuration. None of these values are prefixed with
+ * Server-only database configuration. Neither variable is prefixed with
  * NEXT_PUBLIC_, so Next.js never inlines them into browser bundles.
+ *
+ * Accepted URLs:
+ * - `libsql://…`, `https://…` or `wss://…` for Turso, which need an auth token
+ * - `http://localhost:…` for a local `turso dev` server
+ * - `file:…` for a local SQLite file during development (never on Vercel,
+ *   whose filesystem does not persist between invocations)
  */
-export function supabaseConfig(): { url: string; key: string } | null {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim();
-  if (!url || !key) return null;
-  if (!/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(url)) {
+export function databaseConfig(): DatabaseConfig | null {
+  const url = process.env.TURSO_DATABASE_URL?.trim();
+  const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
+  if (!url) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
     return null;
   }
-  return { url, key };
+  const protocol = parsed.protocol;
+  if (protocol === "libsql:" || protocol === "https:" || protocol === "wss:") {
+    return authToken ? { url, authToken } : null;
+  }
+  if ((protocol === "http:" || protocol === "ws:") && LOCAL_HOSTS.has(parsed.hostname)) {
+    return { url, authToken };
+  }
+  if (protocol === "file:" && !process.env.VERCEL) {
+    return { url };
+  }
+  return null;
 }
 
 export function isDynamicConfigured(): boolean {
-  return supabaseConfig() !== null;
+  return databaseConfig() !== null;
 }
 
 /** Secret used to HMAC client addresses for rate limiting. */
 export function rateLimitSecret(): string {
-  return (
-    process.env.RATE_LIMIT_SECRET ||
-    process.env.SUPABASE_SECRET_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    "qr-studio"
-  );
+  return process.env.RATE_LIMIT_SECRET || process.env.TURSO_AUTH_TOKEN || "qr-studio";
 }
 
 export function siteHosts(): string[] {

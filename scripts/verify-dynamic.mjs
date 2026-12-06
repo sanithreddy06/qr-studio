@@ -102,6 +102,21 @@ check(
   r3.headers.get("location"),
 );
 
+// Resume
+await fetch(`${BASE}/api/dynamic/${link.slug}`, {
+  method: "PATCH",
+  headers: { "Content-Type": "application/json", ...auth },
+  body: JSON.stringify({ disabled: false }),
+});
+const resumed = await fetch(`${BASE}/r/${link.slug}`, { redirect: "manual" });
+check("resumed code redirects again", resumed.headers.get("location") === "https://example.org/second");
+const stats = await (await fetch(`${BASE}/api/dynamic/${link.slug}`, { headers: auth })).json();
+check("scans are counted", stats.link.scanCount === 4, String(stats.link.scanCount));
+
+// No way to list or enumerate codes
+const list = await fetch(`${BASE}/api/dynamic`);
+check("codes cannot be listed", list.status === 405 || list.status === 404, String(list.status));
+
 // Unknown + malformed slugs
 const r4 = await fetch(`${BASE}/r/zzzzzzzz`, { redirect: "manual" });
 check("unknown slug shows unavailable page", (r4.headers.get("location") ?? "").includes("reason=missing"));

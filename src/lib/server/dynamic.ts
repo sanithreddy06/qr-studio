@@ -1,27 +1,15 @@
 import "server-only";
 
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { checkRedirectDestination } from "@/lib/security/url";
-import { rateLimitSecret, siteHosts, supabaseConfig } from "./env";
+import { execute, ServiceUnavailableError } from "./db";
+import { rateLimitSecret, siteHosts } from "./env";
+
+export { ServiceUnavailableError };
 
 export const SLUG_PATTERN = /^[A-Za-z0-9]{6,12}$/;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const ALPHABET = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no look-alikes
-
-let client: SupabaseClient | null = null;
-
-export class ServiceUnavailableError extends Error {}
-
-function db(): SupabaseClient {
-  const config = supabaseConfig();
-  if (!config) throw new ServiceUnavailableError("Dynamic QR codes aren't configured on this deployment.");
-  client ??= createClient(config.url, config.key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { "x-application-name": "qr-studio" } },
-  });
-  return client;
-}
 
 export function generateSlug(length = 8): string {
   let out = "";
@@ -70,7 +58,7 @@ interface Row {
   slug: string;
   destination: string;
   title: string;
-  disabled: boolean;
+  disabled: number;
   scan_count: number;
   last_scanned_at: string | null;
   created_at: string;
@@ -78,33 +66,44 @@ interface Row {
   token_hash: string;
 }
 
-const COLUMNS = "slug,destination,title,disabled,scan_count,last_scanned_at,created_at,updated_at,token_hash";
+const COLUMNS = "slug, destination, title, disabled, scan_count, last_scanned_at, created_at, updated_at, token_hash";
 
 function toPublic(row: Row): DynamicLink {
   return {
-    slug: row.slug,
-    destination: row.destination,
-    title: row.title,
-    disabled: row.disabled,
+    slug: String(row.slug),
+    destination: String(row.destination),
+    title: String(row.title),
+    disabled: Number(row.disabled) === 1,
     scanCount: Number(row.scan_count),
-    lastScannedAt: row.last_scanned_at,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    lastScannedAt: row.last_scanned_at == null ? null : String(row.last_scanned_at),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
   };
+}
+
+function firstRow(rows: unknown[]): Row | null {
+  return (rows[0] as unknown as Row | undefined) ?? null;
 }
 
 export async function createLink(destination: string, title: string) {
   const token = generateToken();
-  const token_hash = hashToken(token);
+  const tokenHash = hashToken(token);
   for (let attempt = 0; attempt < 5; attempt++) {
     const slug = generateSlug(attempt < 3 ? 8 : 10);
-    const { data, error } = await db()
-      .from("dynamic_links")
-      .insert({ slug, destination, title, token_hash })
-      .select(COLUMNS)
-      .single<Row>();
-    if (!error && data) return { link: toPublic(data), token };
-    if (error && error.code !== "23505") throw new Error(`Database error: ${error.message}`);
+    const now = new Date().toISOString();
+    // ON CONFLICT DO NOTHING turns a slug collision into "no row returned", so we just retry.
+    const result = await execute(
+      {
+        sql: `INSERT INTO dynamic_links (slug, destination, title, token_hash, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?)
+              ON CONFLICT (slug) DO NOTHING
+              RETURNING ${COLUMNS}`,
+        args: [slug, destination, title, tokenHash, now, now],
+      },
+      "create",
+    );
+    const row = firstRow(result.rows);
+    if (row) return { link: toPublic(row), token };
   }
   throw new Error("Couldn't allocate a short link. Please try again.");
 }
@@ -112,33 +111,78 @@ export async function createLink(destination: string, title: string) {
 /** Loads a link and verifies the management token. Returns null on any mismatch. */
 export async function getAuthorizedLink(slug: string, token: string): Promise<DynamicLink | null> {
   if (!SLUG_PATTERN.test(slug) || !TOKEN_PATTERN.test(token)) return null;
-  const { data, error } = await db().from("dynamic_links").select(COLUMNS).eq("slug", slug).maybeSingle<Row>();
-  if (error) throw new Error(`Database error: ${error.message}`);
-  if (!data || !tokenMatches(token, data.token_hash)) return null;
-  return toPublic(data);
+  const result = await execute({ sql: `SELECT ${COLUMNS} FROM dynamic_links WHERE slug = ?`, args: [slug] }, "get");
+  const row = firstRow(result.rows);
+  if (!row || !tokenMatches(token, String(row.token_hash))) return null;
+  return toPublic(row);
 }
 
+/**
+ * Updates a link. The token hash is part of the WHERE clause as well, so a
+ * write can only ever touch the record the caller holds the token for, even
+ * if the token were rotated between the check and the write. Returns null if
+ * no such record exists (any more).
+ */
 export async function updateLink(
   slug: string,
+  token: string,
   patch: { destination?: string; title?: string; disabled?: boolean },
-): Promise<DynamicLink> {
-  const { data, error } = await db().from("dynamic_links").update(patch).eq("slug", slug).select(COLUMNS).single<Row>();
-  if (error || !data) throw new Error(`Database error: ${error?.message ?? "not found"}`);
-  return toPublic(data);
+): Promise<DynamicLink | null> {
+  const sets: string[] = [];
+  const args: (string | number)[] = [];
+  if (patch.destination !== undefined) {
+    sets.push("destination = ?");
+    args.push(patch.destination);
+  }
+  if (patch.title !== undefined) {
+    sets.push("title = ?");
+    args.push(patch.title);
+  }
+  if (patch.disabled !== undefined) {
+    sets.push("disabled = ?");
+    args.push(patch.disabled ? 1 : 0);
+  }
+  sets.push("updated_at = ?");
+  args.push(new Date().toISOString(), slug, hashToken(token));
+  const result = await execute(
+    {
+      sql: `UPDATE dynamic_links SET ${sets.join(", ")} WHERE slug = ? AND token_hash = ? RETURNING ${COLUMNS}`,
+      args,
+    },
+    "update",
+  );
+  const row = firstRow(result.rows);
+  return row ? toPublic(row) : null;
 }
 
-export async function deleteLink(slug: string): Promise<void> {
-  const { error } = await db().from("dynamic_links").delete().eq("slug", slug);
-  if (error) throw new Error(`Database error: ${error.message}`);
+/** Deletes a link the caller holds the token for. Returns whether a record was removed. */
+export async function deleteLink(slug: string, token: string): Promise<boolean> {
+  const result = await execute(
+    { sql: "DELETE FROM dynamic_links WHERE slug = ? AND token_hash = ?", args: [slug, hashToken(token)] },
+    "delete",
+  );
+  return result.rowsAffected > 0;
 }
 
-/** Resolves a scan: returns the destination (or null) and counts it. */
+/**
+ * Resolves a scan: returns the destination (or null) and counts it. The read
+ * and the increment are one UPDATE … RETURNING statement, which SQLite runs
+ * atomically, so concurrent scans never lose a count.
+ */
 export async function resolveScan(slug: string): Promise<{ destination: string; disabled: boolean } | null> {
   if (!SLUG_PATTERN.test(slug)) return null;
-  const { data, error } = await db().rpc("resolve_dynamic_link", { p_slug: slug });
-  if (error) throw new Error(`Database error: ${error.message}`);
-  const row = Array.isArray(data) ? data[0] : data;
-  return row ? { destination: row.destination as string, disabled: Boolean(row.disabled) } : null;
+  const result = await execute(
+    {
+      sql: `UPDATE dynamic_links
+               SET scan_count = scan_count + 1, last_scanned_at = ?
+             WHERE slug = ?
+         RETURNING destination, disabled`,
+      args: [new Date().toISOString(), slug],
+    },
+    "scan",
+  );
+  const row = result.rows[0];
+  return row ? { destination: String(row.destination), disabled: Number(row.disabled) === 1 } : null;
 }
 
 // ------------------------------------------------------------------ rate limiting
@@ -165,21 +209,34 @@ export function clientKey(request: Request): string {
 }
 
 /**
- * Durable fixed-window limiter in Postgres (works across serverless
- * instances), with an in-memory first line of defence.
+ * Durable fixed-window limiter in the database (works across serverless
+ * instances), with an in-memory first line of defence. The upsert is a single
+ * statement, so concurrent hits on the same bucket are counted exactly.
  */
 export async function rateLimit(name: string, key: string, limit: number, windowSeconds: number): Promise<boolean> {
   const bucket = `${name}:${key}`;
   if (!memoryHit(bucket, limit, windowSeconds)) return false;
+  const now = Math.floor(Date.now() / 1000);
   try {
-    const { data, error } = await db().rpc("rate_limit_hit", {
-      p_bucket: bucket,
-      p_limit: limit,
-      p_window_seconds: windowSeconds,
-    });
-    if (error) return true; // fail open on limiter errors, never block legitimate use
-    return data !== false;
+    const result = await execute(
+      {
+        sql: `INSERT INTO rate_limits (bucket, window_start, hits) VALUES (?1, ?2, 1)
+              ON CONFLICT (bucket) DO UPDATE SET
+                hits = CASE WHEN rate_limits.window_start <= ?2 - ?3 THEN 1 ELSE rate_limits.hits + 1 END,
+                window_start = CASE WHEN rate_limits.window_start <= ?2 - ?3 THEN ?2 ELSE rate_limits.window_start END
+              RETURNING hits`,
+        args: [bucket, now, windowSeconds],
+      },
+      "rate-limit",
+    );
+    // Opportunistic cleanup of stale buckets (the longest window is one day).
+    if (Math.random() < 0.01) {
+      await execute({ sql: "DELETE FROM rate_limits WHERE window_start < ?", args: [now - 2 * 86400] }, "rate-limit");
+    }
+    return Number(result.rows[0]?.hits ?? 0) <= limit;
   } catch {
+    // Fail open on limiter errors (the in-memory window above still applies),
+    // never block legitimate use because of a counter.
     return true;
   }
 }
