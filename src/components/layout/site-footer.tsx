@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Mark } from "@/components/brand/logo";
-import { REPO_URL } from "@/lib/utils";
 
 export function SiteFooter() {
   return (
@@ -20,9 +19,6 @@ export function SiteFooter() {
           <Link href="/privacy" className="hover:text-foreground">
             Privacy
           </Link>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-            Source
-          </a>
         </nav>
       </div>
     </footer>

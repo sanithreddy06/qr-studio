@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { GitHub } from "@/components/brand/type-icon";
-import { REPO_URL, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", label: "Create" },
@@ -37,15 +36,6 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ml-auto hidden rounded-lg p-2 text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground sm:inline-flex"
-          aria-label="Source code on GitHub"
-        >
-          <GitHub className="size-[18px]" />
-        </a>
       </div>
     </header>
   );

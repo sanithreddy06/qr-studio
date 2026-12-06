@@ -423,7 +423,7 @@ export const QR_TYPES: QRTypeDef[] = [
       bio: "Free QR codes, made beautifully.",
       links: [
         { label: "Website", url: "https://qr.saisanith.in" },
-        { label: "Source code", url: "https://github.com/sanithreddy06/qr-studio" },
+        { label: "Portfolio", url: "https://saisanith.in" },
       ],
     },
     encode: (v) =>

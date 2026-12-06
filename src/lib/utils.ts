@@ -46,5 +46,3 @@ export function nextFrame(): Promise<void> {
 }
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://qr.saisanith.in").replace(/\/+$/, "");
-
-export const REPO_URL = "https://github.com/sanithreddy06/qr-studio";

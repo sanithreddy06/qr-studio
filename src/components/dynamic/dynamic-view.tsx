@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/controls";
 import { Input } from "@/components/ui/input";
 import { checkRedirectDestination } from "@/lib/security/url";
 import { listDynamicRefs, saveDynamicRef, type DynamicCodeRef } from "@/lib/storage/local";
-import { REPO_URL } from "@/lib/utils";
 import { ApiError, dynamicApi } from "./api";
 import { DynamicCard } from "./dynamic-card";
 
@@ -107,11 +106,6 @@ export function DynamicView() {
                   <Link href="/">
                     Create a static QR <ArrowRight />
                   </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <a href={`${REPO_URL}/blob/main/docs/DYNAMIC_QR.md`} target="_blank" rel="noopener noreferrer">
-                    Setup guide
-                  </a>
                 </Button>
               </div>
             </div>
