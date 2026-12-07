@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/controls";
 import { SITE_URL } from "@/lib/utils";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }}
           />
         </TooltipProvider>
+        <Analytics />
       </body>
     </html>
   );
