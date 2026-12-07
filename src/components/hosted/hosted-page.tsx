@@ -14,7 +14,7 @@ import { slugify } from "@/lib/utils";
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-md flex-col px-4 py-8 sm:py-14">
-      <article className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">{children}</article>
+      <article className="min-w-0 rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">{children}</article>
       <Link
         href="/"
         className="mx-auto mt-6 inline-flex items-center gap-2 text-[12.5px] text-muted-foreground hover:text-foreground"
@@ -59,7 +59,7 @@ function LinksPage({ doc }: { doc: LinksDoc }) {
         <h1 className="text-[22px] font-semibold tracking-tight">{doc.title}</h1>
         {doc.bio && <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">{doc.bio}</p>}
       </div>
-      <div className="grid gap-2.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
         {doc.links.map((l, i) => (
           <ActionLink key={i} href={l.url}>
             {l.label}
@@ -103,7 +103,7 @@ function CardPage({ doc }: { doc: CardDoc }) {
           </p>
         )}
       </div>
-      <div className="grid gap-2.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
         {doc.email && (
           <ActionLink href={`mailto:${doc.email}`} icon={<Mail className="size-4" />}>
             {doc.email}
@@ -325,7 +325,7 @@ function AppPage({ doc }: { doc: AppDoc }) {
           </p>
         )}
       </div>
-      <div className="grid gap-2.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
         {doc.ios && <ActionLink href={doc.ios}>Download on the App Store</ActionLink>}
         {doc.android && <ActionLink href={doc.android}>Get it on Google Play</ActionLink>}
         {doc.web && <ActionLink href={doc.web}>Visit website</ActionLink>}

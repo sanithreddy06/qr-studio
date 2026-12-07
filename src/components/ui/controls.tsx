@@ -75,7 +75,7 @@ export function SelectTrigger({ className, children, ...props }: React.Component
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-10 w-full items-center justify-between gap-2 rounded-[10px] border border-border bg-surface px-3 text-left text-[14px] shadow-soft outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-accent/60 focus-visible:ring-[3px] focus-visible:ring-accent/12 data-[placeholder]:text-subtle-foreground aria-invalid:border-danger/60 [&>span]:truncate",
+        "flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-[10px] border border-border bg-surface px-3 text-left text-[14px] shadow-soft outline-none transition-[border-color,box-shadow] hover:border-border-strong focus-visible:border-accent/60 focus-visible:ring-[3px] focus-visible:ring-accent/12 data-[placeholder]:text-subtle-foreground aria-invalid:border-danger/60 [&>span]:truncate",
         className,
       )}
       {...props}
@@ -100,7 +100,7 @@ export function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] overflow-hidden rounded-xl border border-border bg-surface p-1 shadow-float data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
+          "relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) min-w-[8rem] overflow-hidden rounded-xl border border-border bg-surface p-1 shadow-float data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
           position === "popper" && "w-full min-w-(--radix-select-trigger-width) translate-y-1",
           className,
         )}
@@ -194,7 +194,7 @@ export function Segmented<T extends string>({
           value={o.value}
           title={o.title}
           className={cn(
-            "inline-flex flex-1 items-center justify-center gap-1.5 rounded-[8px] px-2 font-medium text-muted-foreground transition-[color,background-color,box-shadow] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent/30 data-[state=on]:bg-surface data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_1px_rgb(0_0_0/0.03)]",
+            "inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] px-2 font-medium text-muted-foreground transition-[color,background-color,box-shadow] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent/30 data-[state=on]:bg-surface data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_1px_rgb(0_0_0/0.03)]",
             size === "sm" ? "h-7 text-[12px]" : "h-8 text-[13px]",
           )}
         >

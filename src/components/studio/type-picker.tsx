@@ -31,12 +31,12 @@ export function TypePicker({ value, onChange }: { value: string; onChange: (type
   const filters: { id: Filter; label: string }[] = [{ id: "popular", label: "Popular" }, ...CATEGORIES];
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center">
+    <div className="@container grid grid-cols-[minmax(0,1fr)] gap-3">
+      <div className="flex min-w-0 flex-col gap-2.5 @[34rem]:flex-row @[34rem]:items-center">
         <div
           role="tablist"
           aria-label="QR type categories"
-          className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1 sm:flex-1"
+          className="scrollbar-none relative -mx-1 flex gap-1 overflow-x-auto px-1 @[34rem]:min-w-0 @[34rem]:flex-1"
         >
           {filters.map((f) => {
             const active = !query && filter === f.id;
@@ -62,7 +62,7 @@ export function TypePicker({ value, onChange }: { value: string; onChange: (type
             );
           })}
         </div>
-        <label className="relative block sm:w-48">
+        <label className="relative block @[34rem]:w-48 @[34rem]:shrink-0">
           <span className="sr-only">Search QR types</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-subtle-foreground" />
           <input
@@ -85,7 +85,7 @@ export function TypePicker({ value, onChange }: { value: string; onChange: (type
         </label>
       </div>
 
-      <div role="radiogroup" aria-label="QR type" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div role="radiogroup" aria-label="QR type" className="grid grid-cols-1 gap-2 @[18rem]:grid-cols-2 @[38rem]:grid-cols-4">
         {visible.map((t) => {
           const selected = t.id === value;
           return (

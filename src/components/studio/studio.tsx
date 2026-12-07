@@ -246,14 +246,14 @@ export function Studio({
         </p>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-6">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 max-lg:contents">
-          <Section step={1} title="Choose a type" className="order-1 lg:order-none">
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 max-md:contents">
+          <Section step={1} title="Choose a type" className="order-1 md:order-none">
             <TypePicker value={type.id} onChange={selectType} />
           </Section>
 
           <Section
-            className="order-1 lg:order-none"
+            className="order-1 md:order-none"
             step={2}
             title={`${type.name} details`}
             description={type.output === "hosted" ? undefined : type.description}
@@ -287,14 +287,14 @@ export function Studio({
             step={3}
             title="Customise"
             description="Colours, patterns, logo and frame. The preview updates as you go."
-            className="order-3 lg:order-none"
+            className="order-3 md:order-none"
           >
             <DesignPanel design={design} onDesign={setDesign} />
           </Section>
         </div>
 
-        <aside aria-label="Preview and download" className="order-2 min-w-0 lg:sticky lg:top-20 lg:order-none">
-          <div className="grid gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5">
+        <aside aria-label="Preview and download" className="order-2 min-w-0 md:order-none md:[@media(min-height:46rem)]:sticky md:[@media(min-height:46rem)]:top-20">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Preview</h2>
               {art && (

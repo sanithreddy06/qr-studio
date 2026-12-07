@@ -88,7 +88,7 @@ export function GuideLayout({
         <p className="mt-1 text-[14px] text-muted-foreground">
           Free, no sign-up, and generated privately in your browser.
         </p>
-        <Button asChild className="mt-4">
+        <Button asChild className="mt-4 h-auto min-h-9 max-w-full py-2 text-left whitespace-normal">
           <Link href={cta.href}>
             {cta.label} <ArrowRight />
           </Link>

@@ -2,6 +2,26 @@
 
 All notable changes to QR Studio are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-07
+
+### Fixed
+
+- Pages no longer scroll sideways on phones. Hidden labels inside the template and preset strips leaked out of their scrolling row and made every studio page up to 700px wide.
+- The header fits a folded Galaxy Fold (280px): tighter spacing below 360px, and the logo stands in for "Create" below 340px.
+- The download panel, file name field and size menus shrink to fit narrow screens instead of spilling out of the preview card; size and paper options stack when the panel is narrow.
+- Long links, names and button labels wrap instead of pushing content off screen (guides' call to action, hosted link pages).
+- Dialogs fit and scroll on short landscape screens; select menus stay inside the screen.
+
+### Changed
+
+- Tablets and unfolded foldables (768px and up) get the side-by-side studio with the preview beside the form. The preview only stays pinned while scrolling when the screen is tall enough to show all of it.
+- The QR type grid and its filters adapt to the space they have (1, 2 or 4 columns) rather than the screen width.
+- Edge-to-edge display on notched iPhones (`viewport-fit=cover`) with safe-area padding for the sides, header, footer, hosted pages and toasts.
+
+### Added
+
+- `e2e/responsive.spec.ts`: checks every page, and the studio while creating, customising and exporting, for sideways overflow at 10 screen sizes from 280px phones to tablets and dual-screen devices.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
