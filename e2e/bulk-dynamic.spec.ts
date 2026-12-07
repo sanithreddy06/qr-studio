@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { decodeFile, download } from "./helpers";
 
 test("bulk CSV → ZIP of PNGs and printable PDF sheet", async ({ page }) => {
-  await page.goto("/bulk");
+  await page.goto("/bulk-qr-code-generator");
   await page.locator('input[type="file"]').setInputFiles("e2e/fixtures/urls.csv");
   await expect(page.getByText("3 ready")).toBeVisible();
   await expect(page.getByText("1 with problems (skipped)")).toBeVisible();
@@ -25,7 +25,7 @@ test("bulk CSV → ZIP of PNGs and printable PDF sheet", async ({ page }) => {
 });
 
 test("bulk template downloads for the selected type", async ({ page }) => {
-  await page.goto("/bulk");
+  await page.goto("/bulk-qr-code-generator");
   const tpl = await download(page, () => page.getByRole("button", { name: "Download CSV template" }).click());
   expect(tpl.buffer.toString("utf8").split("\r\n")[0]).toBe("url,filename");
 });

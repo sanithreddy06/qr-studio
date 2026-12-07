@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", label: "Create" },
-  { href: "/bulk", label: "Bulk" },
+  { href: "/bulk-qr-code-generator", label: "Bulk" },
   { href: "/dynamic", label: "Dynamic" },
   { href: "/history", label: "History" },
 ];

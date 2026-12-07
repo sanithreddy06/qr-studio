@@ -30,7 +30,7 @@ QR Studio is the opposite. Static codes encode your content directly, so they wo
 - **Honest output.** A code is only called scannable after it has been decoded back, pixel for pixel, with a real QR reader and compared with what you typed. Low contrast, inverted colours and oversized logos are flagged before you download.
 - **Standards first.** Payloads follow the formats phones actually understand: `WIFI:` with MeCard escaping, vCard 3.0 with CRLF line endings, `upi://pay`, `SMSTO:`, RFC 6068 `mailto:`, iCalendar `VEVENT` with UTC times, and `geo:` URIs.
 - **Quiet interface.** Warm neutrals, one accent colour, generous spacing and a single path through the page: choose a type, fill in the details, customise, export. It works the same with a mouse, a keyboard or a thumb.
-- **Private by construction.** History, presets and drafts live in your browser's IndexedDB. There is no analytics script and no third-party request.
+- **Private by construction.** History, presets and drafts live in your browser's IndexedDB. The only analytics are cookieless Vercel Web Analytics page views, which never include the URL fragment where hosted-page content and management keys live.
 
 ## Features
 
