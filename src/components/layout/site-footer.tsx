@@ -29,7 +29,7 @@ const GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-border/70">
+    <footer className="mt-auto border-t border-border/70 pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-[13px] text-muted-foreground sm:px-6">
         <nav aria-label="Footer" className="grid gap-8 sm:grid-cols-3">
           {GROUPS.map((g) => (

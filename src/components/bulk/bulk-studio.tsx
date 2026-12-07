@@ -427,7 +427,7 @@ export function BulkStudio({ eyebrow }: { eyebrow?: React.ReactNode } = {}) {
           )}
         </div>
 
-        <aside className="grid gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5 lg:sticky lg:top-20">
+        <aside className="grid gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5 lg:[@media(min-height:46rem)]:sticky lg:[@media(min-height:46rem)]:top-20">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Design & output</h2>
           <div
             className={cn(

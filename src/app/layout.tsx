@@ -33,6 +33,8 @@ export const viewport: Viewport = {
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
+  // Draw edge to edge on notched phones; the layout pads itself with the safe-area insets.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -43,6 +45,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <Toaster
             position="bottom-center"
+            mobileOffset={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}
+            offset={{ bottom: "calc(24px + env(safe-area-inset-bottom))" }}
             toastOptions={{
               classNames: {
                 toast: "!rounded-xl !border-border !shadow-float !font-sans !text-[13.5px]",

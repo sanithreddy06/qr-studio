@@ -130,7 +130,7 @@ export function ExportPanel({
   const unsafe = request?.verdict === "bad";
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid grid-cols-[minmax(0,1fr)] gap-4">
       <Segmented
         aria-label="Export format"
         value={format}
@@ -144,7 +144,7 @@ export function ExportPanel({
 
       {format === "png" && (
         <div className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 @[19rem]:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="png-size">Size</Label>
               <Select value={pngSize} onValueChange={setPngSize}>
@@ -200,7 +200,7 @@ export function ExportPanel({
       )}
 
       {format === "pdf" && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 @[19rem]:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="pdf-page">Paper</Label>
             <Select value={page} onValueChange={(v) => setPage(v as PageSize)}>
@@ -255,7 +255,7 @@ export function ExportPanel({
         </div>
       )}
 
-      <div className="grid gap-1.5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
         <Label htmlFor="filename">File name</Label>
         <div className="flex items-center rounded-[10px] border border-border bg-surface shadow-soft focus-within:border-accent/60 focus-within:ring-[3px] focus-within:ring-accent/12">
           <input
@@ -263,7 +263,7 @@ export function ExportPanel({
             value={filename}
             onChange={(e) => setCustomFilename(e.target.value)}
             spellCheck={false}
-            className="h-10 min-w-0 flex-1 bg-transparent pl-3 text-[13.5px] outline-none"
+            className="h-10 w-0 min-w-0 flex-1 bg-transparent pl-3 text-[13.5px] outline-none"
           />
           <span className="pr-3 font-mono text-[12.5px] text-subtle-foreground">.{format}</span>
         </div>
@@ -272,7 +272,7 @@ export function ExportPanel({
       <div className="flex gap-2">
         <Button
           size="lg"
-          className="flex-1"
+          className="min-w-0 flex-1 shrink max-[359px]:px-3"
           disabled={disabled}
           onClick={() => (unsafe ? setConfirmOpen(true) : run())}
         >

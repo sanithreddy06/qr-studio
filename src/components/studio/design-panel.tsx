@@ -99,7 +99,7 @@ function Templates({ design, onDesign }: { design: Design; onDesign: (d: Design)
           <Save /> Save preset
         </Button>
       </div>
-      <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="scrollbar-none relative -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {TEMPLATES.map((t) => {
           const d = applyTemplate({ ...DEFAULT_DESIGN, logo: null }, t);
           return (
@@ -121,7 +121,7 @@ function Templates({ design, onDesign }: { design: Design; onDesign: (d: Design)
       {presets.length > 0 && (
         <div className="grid gap-2">
           <h3 className="text-[12px] font-medium tracking-wide text-muted-foreground uppercase">My presets</h3>
-          <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="scrollbar-none relative -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {presets.map((p) => (
               <div key={p.id} className="group relative shrink-0">
                 <button
@@ -638,7 +638,7 @@ export function DesignPanel({ design, onDesign }: { design: Design; onDesign: (d
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <Templates design={design} onDesign={onDesign} />
       <Tabs defaultValue="style" className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <TabsList className="scrollbar-none w-full overflow-x-auto">
+        <TabsList className="scrollbar-none relative w-full overflow-x-auto">
           <TabsTrigger value="style">Style</TabsTrigger>
           <TabsTrigger value="colors">Colours</TabsTrigger>
           <TabsTrigger value="logo">Logo</TabsTrigger>
