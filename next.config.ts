@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // The bulk tool moved to a descriptive URL; keep old links and bookmarks working.
+    return [{ source: "/bulk", destination: "/bulk-qr-code-generator", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

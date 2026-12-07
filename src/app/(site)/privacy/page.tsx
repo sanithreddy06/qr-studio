@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy",
-  description: "How QR Studio handles your data: almost entirely in your own browser.",
-};
+  description:
+    "How QR Studio handles your data: QR codes are generated in your browser, nothing you type is uploaded, and there are no accounts, ads or tracking cookies.",
+  path: "/privacy",
+});
 
 const SECTIONS = [
   {
@@ -23,8 +25,8 @@ const SECTIONS = [
     body: "Your history, saved presets, drafts and dynamic-code tokens are stored in this browser's IndexedDB. Clearing site data removes them. Wi-Fi passwords you enter are part of your local history, so clear it on shared computers.",
   },
   {
-    title: "No accounts, ads or trackers",
-    body: "QR Studio has no sign-up, no advertising, no analytics scripts and no third-party trackers.",
+    title: "No accounts, ads or tracking cookies",
+    body: "QR Studio has no sign-up, no advertising and no third-party trackers. It counts page views with Vercel Web Analytics, which sets no cookies and records only the page address (never the part after #), the referring site, and your country, browser and device type. It never sees what you type or the QR codes you make.",
   },
 ];
 

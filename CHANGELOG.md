@@ -2,6 +2,25 @@
 
 All notable changes to QR Studio are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-07
+
+### Added
+
+- Landing pages with the working generator built in: `/url-qr-code-generator`, `/wifi-qr-code-generator`, `/vcard-qr-code-generator`, `/upi-qr-code-generator` and `/bulk-qr-code-generator`, each with instructions, FAQs and related links.
+- A guides section (`/guides`) with five original articles: WiFi QR codes, UPI QR codes, static vs dynamic codes, business card codes and custom QR design.
+- Server-rendered homepage content describing features, static vs dynamic codes and privacy, plus WebSite/WebApplication structured data.
+- Breadcrumbs with BreadcrumbList structured data, Article structured data on guides, and a footer linking every tool and guide.
+- `tests/seo.test.ts` and `e2e/seo.spec.ts` covering the sitemap, robots.txt, canonicals and landing pages.
+
+### Changed
+
+- Every indexable page now sets its own canonical URL, Open Graph and Twitter tags. Previously all pages inherited the homepage's canonical.
+- robots.txt blocks only `/api/` and `/r/`. The old `Disallow: /p` rule also blocked `/privacy`; private pages now rely on `noindex` so crawlers can see it.
+- The sitemap lists only canonical, indexable pages with real last-modified dates. `/history` is now `noindex`.
+- `/bulk` permanently redirects to `/bulk-qr-code-generator`.
+- pdf-lib and ZXing load on demand, cutting the homepage's JavaScript by about 40% (gzipped).
+- Vercel Web Analytics loads only on Vercel and strips the URL fragment from page views. The privacy page now describes it.
+
 ## [1.1.0] - 2026-12-06
 
 ### Changed

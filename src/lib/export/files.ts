@@ -1,9 +1,11 @@
 "use client";
 
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { Artwork } from "@/lib/qr/compose";
 import { canvasToBlob, rasterize } from "@/lib/qr/render";
 import { slugify } from "@/lib/utils";
+
+/** pdf-lib and its embedded fonts are large; load them only when a PDF is requested. */
+const loadPdfLib = () => import("pdf-lib");
 
 export type ExportFormat = "png" | "svg" | "pdf";
 
@@ -68,6 +70,7 @@ export interface PdfOptions {
 
 /** A single centred code on a print-ready page. */
 export async function singlePdf(art: Artwork, opts: PdfOptions): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const pdf = await PDFDocument.create();
   pdf.setTitle(opts.title || "QR code");
   pdf.setCreator("QR Studio — qr.saisanith.in");
@@ -115,6 +118,7 @@ function toWinAnsi(value: string): string {
 
 /** A grid of codes, paginated, with optional labels and cut guides. */
 export async function sheetPdf(items: SheetItem[], opts: SheetOptions): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
   const pdf = await PDFDocument.create();
   pdf.setTitle(opts.title || "QR sheet");
   pdf.setCreator("QR Studio — qr.saisanith.in");

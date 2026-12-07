@@ -1,43 +1,30 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { SiteAnalytics } from "@/components/layout/site-analytics";
 import { TooltipProvider } from "@/components/ui/controls";
+import { AUTHOR } from "@/lib/seo";
 import { SITE_URL } from "@/lib/utils";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Mono is only used for small labels, so it doesn't compete with the body font for early bandwidth.
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 
+const title = "Free QR Code Generator with Logo, No Sign-up · QR Studio";
 const description =
-  "A beautiful, free QR code generator. 30+ QR types, a full design studio, PNG/SVG/PDF exports, bulk generation and editable dynamic codes — no sign-up, no ads, rendered privately in your browser.";
+  "Free QR code generator with no sign-up. Make custom QR codes with your logo for links, Wi-Fi, vCards, UPI and 30+ types. Download PNG, SVG or PDF.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "QR Studio — Beautiful QR codes, free", template: "%s · QR Studio" },
+  // Pages set their own title, description, canonical and social tags via pageMetadata().
+  title: { default: title, template: "%s · QR Studio" },
   description,
   applicationName: "QR Studio",
-  authors: [{ name: "Sai Sanith", url: "https://saisanith.in" }],
-  creator: "Sai Sanith",
-  keywords: [
-    "QR code generator",
-    "free QR code",
-    "QR code with logo",
-    "Wi-Fi QR",
-    "vCard QR",
-    "UPI QR",
-    "dynamic QR code",
-    "bulk QR",
-  ],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: SITE_URL,
-    siteName: "QR Studio",
-    title: "QR Studio — Beautiful QR codes, free",
-    description,
-  },
-  twitter: { card: "summary_large_image", title: "QR Studio", description },
+  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  creator: AUTHOR.name,
+  openGraph: { type: "website", siteName: "QR Studio", locale: "en", title, description },
+  twitter: { card: "summary_large_image", title, description },
   formatDetection: { telephone: false, email: false, address: false },
 };
 
@@ -63,7 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }}
           />
         </TooltipProvider>
-        <Analytics />
+        {/* Vercel serves the analytics script; elsewhere (local builds, e2e) it would 404. */}
+        {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>
     </html>
   );

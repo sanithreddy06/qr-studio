@@ -64,7 +64,7 @@ function Step({
   );
 }
 
-export function BulkStudio() {
+export function BulkStudio({ eyebrow }: { eyebrow?: React.ReactNode } = {}) {
   const [typeId, setTypeId] = useState("url");
   const type = getType(typeId);
   const [parsed, setParsed] = useState<ParsedCsv | null>(null);
@@ -229,7 +229,8 @@ export function BulkStudio() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-8 max-w-2xl">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Bulk generation</h1>
+        {eyebrow}
+        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">Bulk QR code generator</h1>
         <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
           Turn a spreadsheet into hundreds of QR codes. Download them as a ZIP of PNG or SVG files, or as a printable
           PDF sheet. Everything runs in your browser.

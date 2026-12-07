@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Artwork } from "@/lib/qr/compose";
-import { checkScan, type ScanCheck } from "@/lib/qr/decode";
+import type { ScanCheck } from "@/lib/qr/decode";
 import type { Design } from "@/lib/qr/design";
 import { CapacityError } from "@/lib/qr/matrix";
 import { rasterize, renderArtwork, svgToDataUrl, type RenderResult } from "@/lib/qr/render";
@@ -19,6 +19,8 @@ export interface ArtworkState {
 
 /** Runs the same decode check used by the live preview on any artwork. */
 export async function verifyArtwork(art: Artwork, payload: string): Promise<ScanCheck> {
+  // ZXing is loaded on first use, after the preview is already on screen.
+  const { checkScan } = await import("@/lib/qr/decode");
   // Check at a modest size, like a phone camera would see it, on white.
   const width = 560;
   const canvas = await rasterize(art, width, { background: "#ffffff" });

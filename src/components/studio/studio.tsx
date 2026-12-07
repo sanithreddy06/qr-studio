@@ -119,9 +119,22 @@ function EmptyPreview({ type }: { type: QRTypeDef }) {
   );
 }
 
-export function Studio() {
-  const [type, setType] = useState<QRTypeDef>(() => getType("url"));
-  const [initialValues, setInitialValues] = useState<Values>(() => getType("url").defaults);
+export function Studio({
+  initialTypeId = "url",
+  heading,
+  intro,
+  eyebrow,
+}: {
+  /** The type selected on first load (landing pages pick their own). */
+  initialTypeId?: string;
+  heading?: React.ReactNode;
+  intro?: React.ReactNode;
+  /** Rendered above the heading, e.g. breadcrumbs. */
+  eyebrow?: React.ReactNode;
+}) {
+  const pinnedType = initialTypeId !== "url";
+  const [type, setType] = useState<QRTypeDef>(() => getType(initialTypeId));
+  const [initialValues, setInitialValues] = useState<Values>(() => getType(initialTypeId).defaults);
   const [formKey, setFormKey] = useState(0);
   const [values, setValues] = useState<Values>(initialValues);
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
@@ -129,13 +142,19 @@ export function Studio() {
   const valuesRef = useRef<string>("");
 
   // Restore: a handoff from History/Dynamic/Bulk wins over the saved draft.
+  // On a type-specific landing page, a draft of another type keeps only its design.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const handoff = takeHandoff();
       const draft = handoff ? null : await loadDraft();
-      const source = handoff ?? draft;
       if (cancelled) return;
+      if (!handoff && draft && pinnedType && draft.typeId !== initialTypeId) {
+        if (draft.design) setDesign(draft.design);
+        setHydrated(true);
+        return;
+      }
+      const source = handoff ?? draft;
       if (source) {
         const t = getType(source.typeId ?? "url");
         const v = { ...t.defaults, ...(source.values ?? {}) };
@@ -151,7 +170,7 @@ export function Studio() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pinnedType, initialTypeId]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -213,12 +232,17 @@ export function Studio() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
       <div className="mb-8 max-w-2xl sm:mb-10">
+        {eyebrow}
         <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:text-[40px]">
-          Beautiful QR codes, <span className="text-muted-foreground">made in seconds.</span>
+          {heading ?? (
+            <>
+              Free QR code generator. <span className="text-muted-foreground">Beautiful codes in seconds.</span>
+            </>
+          )}
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground text-pretty">
-          Free, private and without sign-up. Everything is generated in your browser and checked with a real decoder
-          before you download.
+          {intro ??
+            "Create custom QR codes in 30+ types, from website links and Wi-Fi to contact cards and UPI payments. Free, private and without sign-up: everything is generated in your browser and checked with a real decoder before you download."}
         </p>
       </div>
 
