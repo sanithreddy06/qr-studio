@@ -57,6 +57,15 @@ const nextConfig: NextConfig = {
       // Hosted pages carry content in the URL fragment; never leak it via Referer.
       { source: "/p", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/dynamic/manage", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      // Owner-only stats: the access key is in the query string.
+      {
+        source: "/stats",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
     ];
   },
 };

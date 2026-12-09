@@ -20,8 +20,11 @@ Open **Project → Settings → Environment Variables**. For each variable, ente
 | `TURSO_DATABASE_URL`   | `libsql://qr-studio-<org>.turso.io`           | ✓          | see below   | see below   |
 | `TURSO_AUTH_TOKEN`     | token from `turso db tokens create qr-studio` | ✓          | see below   | see below   |
 | `RATE_LIMIT_SECRET`    | output of `openssl rand -base64 32`           | ✓          | ✓           | ✓           |
+| `STATS_KEY`            | output of `openssl rand -hex 24` (optional)   | ✓          |             |             |
 
 **Preview and Development.** Preview deployments run code from branches that are not live yet. To keep their test links out of the production database, create a second database (`turso db create qr-studio-preview`) and add its URL and token as separate `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` entries scoped to **Preview** and **Development**. If you prefer one database for everything, tick all three environments on the production entries instead. Leaving them out of Preview simply turns dynamic codes off there.
+
+`STATS_KEY` unlocks the owner-only usage page at `/stats?key=<STATS_KEY>` (and `/api/stats?key=…` as JSON): total QR codes generated, per day, per source and per QR type. It must be at least 16 characters; without it both answer "not found". The counts themselves are recorded whenever the database is configured.
 
 `NEXT_PUBLIC_SITE_URL` is only needed in Production; without it, previews use their own Vercel address for short links.
 

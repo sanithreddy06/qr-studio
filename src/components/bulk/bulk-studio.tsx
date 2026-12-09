@@ -27,6 +27,7 @@ import {
   templateCsv,
   type ParsedCsv,
 } from "@/lib/bulk/csv";
+import { trackGeneration } from "@/lib/analytics/track";
 import { PAGE_SIZES, downloadBlob, pngBlob, sheetPdf, svgBlob, type PageSize } from "@/lib/export/files";
 import { DEFAULT_DESIGN, TEMPLATES, applyTemplate, type Design } from "@/lib/qr/design";
 import { QR_TYPES, getType, isBulkCapable } from "@/lib/qr/registry";
@@ -211,6 +212,7 @@ export function BulkStudio({ eyebrow }: { eyebrow?: React.ReactNode } = {}) {
         );
         downloadBlob(blob, `qr-studio-${type.id}-sheet-${stamp}.pdf`);
       }
+      trackGeneration("bulk", type.id, valid.length);
       toast.success(`Generated ${valid.length} QR code${valid.length === 1 ? "" : "s"}`);
     } catch (err) {
       if ((err as Error).message !== "cancelled") {

@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { trackGeneration } from "@/lib/analytics/track";
 import { buildFilename, downloadBlob, pngBlob } from "@/lib/export/files";
 import { fileLabel, getType } from "@/lib/qr/registry";
 import { renderArtwork } from "@/lib/qr/render";
@@ -79,6 +80,7 @@ export function HistoryView() {
       const art = await renderArtwork(entry.payload, entry.design);
       const blob = await pngBlob(art, 2048, entry.design.transparent);
       downloadBlob(blob, buildFilename(fileLabel(getType(entry.typeId), entry.values), "png"));
+      trackGeneration("history", entry.typeId);
     } catch {
       toast.error("Couldn't regenerate this code.");
     }

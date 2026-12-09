@@ -207,6 +207,7 @@ export function Studio({
           art,
           design,
           baseName: fileLabel(type, encoded.values),
+          typeId: type.id,
           caption: type.label(encoded.values).replace(/^[a-z-]+-/, ""),
           verdict: verdict.verdict,
         }

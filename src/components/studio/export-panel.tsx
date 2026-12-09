@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { trackGeneration } from "@/lib/analytics/track";
 import {
   PAGE_SIZES,
   buildFilename,
@@ -44,6 +45,8 @@ export interface ExportRequest {
   art: RenderResult;
   design: Design;
   baseName: string;
+  /** QR type id, for the site's anonymous generation counter. */
+  typeId: string;
   caption: string;
   verdict: Verdict;
 }
@@ -105,6 +108,7 @@ export function ExportPanel({
               );
         downloadBlob(blob, `${name}.pdf`);
       }
+      trackGeneration("download", request.typeId);
       onExported();
       toast.success("Downloaded", { description: "Saved to your history in this browser." });
     } catch (err) {
@@ -120,6 +124,7 @@ export function ExportPanel({
     try {
       const blob = await pngBlob(request.art, 1024, request.design.transparent);
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      trackGeneration("copy", request.typeId);
       toast.success("Image copied to clipboard");
     } catch {
       toast.error("Your browser doesn't allow copying images. Download it instead.");

@@ -12,11 +12,12 @@
 // * Guests manage their codes with a random management token. Only its
 //   SHA-256 hash is stored, so a database leak doesn't reveal the tokens.
 // * No personal data is stored: no IPs, user agents or locations. Scans are
-//   an aggregate counter plus the time of the most recent scan.
+//   an aggregate counter plus the time of the most recent scan, and site-wide
+//   generation counts are daily aggregates in usage_counters.
 // * Timestamps are ISO 8601 UTC strings; rate-limit windows are Unix seconds.
 
 /** Bump when a new migration is appended to MIGRATIONS. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** @type {{ version: number, name: string, statements: string[] }[]} */
 export const MIGRATIONS = [
@@ -47,6 +48,21 @@ export const MIGRATIONS = [
   hits         INTEGER NOT NULL DEFAULT 0
 ) STRICT`,
       `CREATE INDEX IF NOT EXISTS rate_limits_window_start ON rate_limits (window_start)`,
+    ],
+  },
+  {
+    version: 2,
+    name: "usage_counters",
+    statements: [
+      // Private, anonymous usage totals for the owner's /stats page: one row
+      // per day (India time), event and QR type. No per-visitor data at all.
+      `CREATE TABLE IF NOT EXISTS usage_counters (
+  day     TEXT    NOT NULL CHECK (length(day) = 10),
+  event   TEXT    NOT NULL CHECK (length(event) BETWEEN 1 AND 40),
+  qr_type TEXT    NOT NULL DEFAULT '' CHECK (length(qr_type) <= 40),
+  count   INTEGER NOT NULL DEFAULT 0 CHECK (count >= 0),
+  PRIMARY KEY (day, event, qr_type)
+) STRICT, WITHOUT ROWID`,
     ],
   },
 ];

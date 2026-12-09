@@ -8,6 +8,7 @@ import {
   validateDestination,
 } from "@/lib/server/dynamic";
 import { error, json, readJson } from "@/lib/server/http";
+import { recordUsage } from "@/lib/server/usage";
 
 /** Create a dynamic QR code. Returns the management token exactly once. */
 export async function POST(request: Request) {
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
       });
     }
     const { link, token } = await createLink(destination.url, cleanTitle(body.title));
+    await recordUsage("dynamic", "url");
     return json({ link, token }, 201);
   } catch (err) {
     if (err instanceof ServiceUnavailableError) return error(err.message, 503);

@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { trackGeneration } from "@/lib/analytics/track";
 import { buildFilename, downloadBlob, pngBlob } from "@/lib/export/files";
 import { DEFAULT_DESIGN, type Design } from "@/lib/qr/design";
 import { renderArtwork, svgToDataUrl } from "@/lib/qr/render";
@@ -127,6 +128,7 @@ export function DynamicCard({ refInfo, onRemoved }: { refInfo: DynamicCodeRef; o
       await pngBlob(art, 2048, design.transparent),
       buildFilename(`dynamic-${refInfo.title || refInfo.slug}`, "png"),
     );
+    trackGeneration("dynamic-download", "url");
   };
 
   if (loadError) {
