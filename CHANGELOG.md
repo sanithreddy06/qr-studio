@@ -2,6 +2,13 @@
 
 All notable changes to QR Studio are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-09
+
+### Added
+
+- Private generation counter. Every download, copied image, bulk run (counted per code), history re-download and dynamic code adds to anonymous daily totals by QR type. Only the count, the day and the QR type are stored: never the content, the design or anything about the visitor.
+- Owner-only stats page at `/stats?key=<STATS_KEY>` with all-time, today, 7-day and 30-day totals, a 30-day chart and breakdowns by source and QR type, plus the same data as JSON at `/api/stats`. Without the key it is an ordinary 404, it is `noindex`, and it is never reported to Vercel Analytics.
+
 ## [1.2.1] - 2026-12-07
 
 ### Fixed

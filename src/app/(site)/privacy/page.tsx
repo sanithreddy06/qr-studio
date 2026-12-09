@@ -28,6 +28,10 @@ const SECTIONS = [
     title: "No accounts, ads or tracking cookies",
     body: "QR Studio has no sign-up, no advertising and no third-party trackers. It counts page views with Vercel Web Analytics, which sets no cookies and records only the page address (never the part after #), the referring site, and your country, browser and device type. It never sees what you type or the QR codes you make.",
   },
+  {
+    title: "An anonymous generation counter",
+    body: "When you download, copy or bulk-generate codes, the site adds to a daily total of how many codes were made and of which type (for example Wi-Fi or URL). That's all it sends: never the content of the code, its design, or anything about you.",
+  },
 ];
 
 export default function PrivacyPage() {

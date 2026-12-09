@@ -194,7 +194,7 @@ function lifecycleSuite(name: string, setup: () => Promise<string>, auth?: () =>
       await client.batch(migrationStatements(), "write");
       const versions = await client.execute("SELECT version FROM schema_migrations");
       client.close();
-      expect(versions.rows.map((r) => Number(r.version))).toEqual([1]);
+      expect(versions.rows.map((r) => Number(r.version))).toEqual([1, 2]);
       expect(await dyn.getAuthorizedLink(link.slug, token)).not.toBeNull();
     });
 
