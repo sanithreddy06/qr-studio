@@ -59,10 +59,12 @@ js "(() => { const i = [...document.querySelectorAll('input')].find(e => /exampl
 sleep 2
 if wait_for 20 "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim())); return !!b && !b.disabled; })()"; then
   js "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim()) && b.offsetParent); b.scrollIntoView({ block: 'center' }); b.click(); return true; })()" > /dev/null
-  sleep 1; shot 02-phone-download-toast; sleep 4
+  # Rendering a 2048px PNG on the emulator's software GPU can take a while.
+  wait_for 60 "window.__saves.length > 0 && ('ok' in window.__saves[0] || 'err' in window.__saves[0])" || true
+  shot 02-phone-download-toast; sleep 2
   files=$(adb shell ls "/sdcard/Download/QR\ Studio/" 2>/dev/null | tr -d '\r')
   note "Downloads/QR Studio: $files"
-  note "buttons: $(js "[...document.querySelectorAll('button')].filter(b => /^Download PNG/.test(b.textContent.trim())).map(b => ({ disabled: b.disabled, visible: !!b.offsetParent })).map(JSON.stringify).join(' ')")"
+  note "buttons: $(js "[...document.querySelectorAll('button')].filter(b => /download|prepar|copy/i.test(b.textContent)).map(b => ({ t: b.textContent.trim(), disabled: b.disabled, visible: !!b.offsetParent })).map(JSON.stringify).join(' ')")"
   note "native saves: $(js 'JSON.stringify(window.__saves)')  errors: $(js 'JSON.stringify(window.__errors)')"
   note "toasts: $(js "[...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText.replace(/\\s+/g, ' ')).join(' | ')")"
   if echo "$files" | grep -qi "\.png"; then ok "Download PNG saves to Downloads/QR Studio"; else bad "Download PNG saves to Downloads/QR Studio"; fi
