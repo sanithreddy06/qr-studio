@@ -1,73 +1,103 @@
 #!/usr/bin/env bash
-# Installs the APK on the CI emulator, checks it loads the live site, saves an
-# export to Downloads, and screenshots the layout at phone, foldable and tablet sizes.
-# Usage: emulator-smoke.sh <apk> <output-dir>
+# Emulator smoke test for the QR Studio Android app (run by .github/workflows/android.yml).
+#  1. Release APK: installs, launches, loads the live site.
+#  2. Debug APK (same code, WebView debugging on): drives the page over DevTools to check the
+#     native bridge, saves a PNG export to Downloads, and checks every screen shape
+#     (folded, unfolded, tablet, small phone) for sideways overflow, with screenshots.
+#  3. Offline screen.
+# Usage: emulator-smoke.sh <dist-dir> <output-dir>
 set -uo pipefail
-APK="$1"; OUT="$2"; mkdir -p "$OUT"
+DIST="$1"; OUT="$2"; mkdir -p "$OUT"
 PKG=in.saisanith.qrstudio
-UI="python3 $(dirname "$0")/ui.py"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 LOG="$OUT/smoke.log"; : > "$LOG"
 pass=0; fail=0
 ok()   { echo "PASS  $*" | tee -a "$LOG"; pass=$((pass+1)); }
 bad()  { echo "FAIL  $*" | tee -a "$LOG"; fail=$((fail+1)); }
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "shot  $1" >> "$LOG"; }
+note() { echo "      $*" | tee -a "$LOG"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+launch() { adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" > /dev/null; }
+js() { node "$HERE/cdp.mjs" 9222 "$1"; }
+wait_for() { # wait_for <seconds> <js expression that returns true>
+  for _ in $(seq 1 "$1"); do [ "$(js "$2" 2>/dev/null)" = "true" ] && return 0; sleep 1; done; return 1
+}
+devtools() {
+  local pid sock
+  pid=$(adb shell pidof "$PKG" | tr -d '\r')
+  sock=$(adb shell cat /proc/net/unix | grep -o "webview_devtools_remote_$pid" | head -1)
+  adb forward --remove-all; adb forward tcp:9222 "localabstract:$sock" > /dev/null
+}
 
 adb wait-for-device
-adb shell settings put global window_animation_scale 0
-adb shell settings put global transition_animation_scale 0
-adb shell settings put global animator_duration_scale 0
-adb install -r "$APK" && ok "APK installs" || bad "APK installs"
-adb shell dumpsys webviewupdate | grep -m1 "Current WebView package" | tee -a "$LOG"
+adb shell dumpsys webviewupdate | grep -m1 "Current WebView package" | sed 's/^ */      /' | tee -a "$LOG"
 
-adb logcat -c
-adb shell am start -W -n "$PKG/.MainActivity" | tee -a "$LOG"
-sleep 20
+# ---- 1. Release APK ----------------------------------------------------
+adb install -r "$DIST/qr-studio.apk" > /dev/null && ok "Release APK installs" || bad "Release APK installs"
+launch; sleep 15
 shot 01-phone-home
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null
-if adb shell cat /sdcard/ui.xml | grep -qiE "Download PNG|QR code generator|Website"; then
-  ok "Live site loaded inside the app"
-else
-  bad "Live site loaded inside the app"
-fi
+if adb shell pidof "$PKG" > /dev/null; then ok "Release app launches and stays running"; else bad "Release app launches"; fi
 
-# Export: enter a URL and press Download PNG, then look for the file in Downloads.
-adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-sleep 3
-$UI type "Website URL|example|https" "https://example.com/android-smoke-test" | tee -a "$LOG"
+# ---- 2. Debug APK, driven over DevTools ----------------------------------
+adb install -r -d "$DIST/qr-studio-debug.apk" > /dev/null && ok "Debug APK installs over release (same key)" || bad "Debug APK installs"
+launch; sleep 8; devtools
+if wait_for 30 "location.host === 'qr.saisanith.in' && document.readyState === 'complete'"; then ok "Live site loads in the app"; else bad "Live site loads in the app"; fi
+if wait_for 10 "!!(window.__qrStudioNative && window.Capacitor && window.Capacitor.Plugins.QRNative)"; then ok "Native bridge + shim present"; else bad "Native bridge + shim present"; fi
+note "user agent: $(js 'navigator.userAgent' 2>/dev/null)"
+
+# Fill the website field and press "Download PNG".
+js "(() => { const i = [...document.querySelectorAll('input')].find(e => /example\\.com/.test(e.placeholder));
+  if (!i) return false;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'https://example.com/android-smoke');
+  i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()" > /dev/null
 sleep 2
-shot 02-phone-studio
-$UI tap "^Download PNG" | tee -a "$LOG"
-sleep 6
-shot 03-phone-after-download
-if adb shell ls "/sdcard/Download/QR\ Studio/" 2>/dev/null | tee -a "$LOG" | grep -qi "\.png"; then
-  ok "Download PNG saved to Downloads/QR Studio"
+if wait_for 20 "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim())); return !!b && !b.disabled; })()"; then
+  js "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim())); b.scrollIntoView({ block: 'center' }); b.click(); return true; })()" > /dev/null
+  sleep 1; shot 02-phone-download-toast; sleep 4
+  files=$(adb shell ls "/sdcard/Download/QR\ Studio/" 2>/dev/null | tr -d '\r')
+  note "Downloads/QR Studio: $files"
+  if echo "$files" | grep -qi "\.png"; then ok "Download PNG saves to Downloads/QR Studio"; else bad "Download PNG saves to Downloads/QR Studio"; fi
 else
-  bad "Download PNG saved to Downloads/QR Studio"
+  bad "Download PNG button ready"
 fi
 
-# Layout at other screen shapes. The activity handles size changes itself, so the page reflows in place.
-adb shell input keyevent KEYCODE_MOVE_HOME
-size() { adb shell wm size "$1"; adb shell wm density "$2"; sleep 6; }
-size 904x2316 420;  shot 04-foldable-cover        # Galaxy Z Fold cover screen (~344dp)
-size 1812x2176 420; shot 05-foldable-unfolded     # inner screen, portrait (~690dp)
-size 2176x1812 420; shot 06-foldable-unfolded-landscape
-size 1600x2560 320; shot 07-tablet-portrait       # 10" tablet (800dp)
-size 2560x1600 320; shot 08-tablet-landscape      # 1280dp
-size 720x1280 320;  shot 09-small-phone           # 360dp
-adb shell wm size reset; adb shell wm density reset; sleep 4
+# Copy image goes to the Android clipboard (no error toast).
+js "(() => { const b = document.querySelector('button[aria-label=\"Copy image to clipboard\"]'); if (b) b.click(); return !!b; })()" > /dev/null
+sleep 3
+if [ "$(js "!/doesn't allow copying/.test(document.body.innerText)")" = "true" ]; then ok "Copy image works"; else bad "Copy image works"; fi
+js "window.scrollTo(0, 0)" > /dev/null
 
-# The app must survive all of that without crashing or reloading into an error.
-if adb shell pidof "$PKG" >/dev/null; then ok "App still running after resizes"; else bad "App still running after resizes"; fi
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" -A20 > "$OUT/crash.txt" || true
+# Screen shapes. The activity handles size changes itself, so the page reflows without reloading.
+check_size() { # name WxH density
+  adb shell wm size "$2"; adb shell wm density "$3"; sleep 5
+  shot "$1"
+  local r; r=$(js "JSON.stringify({ w: innerWidth, sw: document.documentElement.scrollWidth })" 2>/dev/null | tr -d '\\"')
+  if js "document.documentElement.scrollWidth <= innerWidth + 1" 2>/dev/null | grep -q true; then ok "No sideways scroll: $1 ($r)"; else bad "No sideways scroll: $1 ($r)"; fi
+}
+for page in "/" "/bulk-qr-code-generator" "/dynamic"; do
+  js "location.pathname === '$page' || (location.href = '$page'), true" > /dev/null; sleep 6; devtools
+  tag=$(echo "$page" | tr -c 'a-z\n' '-' | sed 's/^-*//;s/-*$//'); tag=${tag:-home}
+  js "window.__sameDocument = true" > /dev/null
+  check_size "fold-cover-$tag"        904x2316  420   # Galaxy Z Fold cover (~344dp)
+  check_size "fold-open-$tag"         1812x2176 420   # Fold inner, portrait (~690dp)
+  check_size "fold-open-land-$tag"    2176x1812 420
+  check_size "tablet-port-$tag"       1600x2560 320   # 10" tablet (800dp)
+  check_size "tablet-land-$tag"       2560x1600 320   # 1280dp
+  check_size "small-phone-$tag"       720x1280  320   # 360dp
+  adb shell wm size reset; adb shell wm density reset; sleep 3
+  if [ "$(js 'window.__sameDocument === true' 2>/dev/null)" = "true" ]; then ok "Resizing kept the page (no reload): $page"; else bad "Resizing reloaded the page: $page"; fi
+done
+if adb shell pidof "$PKG" > /dev/null; then ok "App still running after all resizes"; else bad "App still running after all resizes"; fi
+
+adb logcat -d | grep -E "FATAL EXCEPTION" -A20 > "$OUT/crash.txt" || true
 if [ -s "$OUT/crash.txt" ]; then bad "No crashes in logcat"; else ok "No crashes in logcat"; rm -f "$OUT/crash.txt"; fi
-adb logcat -d -s Capacitor Capacitor/Console chromium > "$OUT/logcat-capacitor.txt" || true
 
-# Offline screen.
+# ---- 3. Offline ----------------------------------------------------------
 adb shell svc wifi disable; adb shell svc data disable; sleep 3
-adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null; sleep 8
+launch; sleep 8; devtools
 shot 10-offline
-if adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb shell cat /sdcard/ui.xml | grep -qi "offline"; then ok "Offline screen shows"; else bad "Offline screen shows"; fi
+if wait_for 10 "/offline/i.test(document.body.innerText)"; then ok "Offline screen shows"; else bad "Offline screen shows"; fi
 adb shell svc wifi enable; adb shell svc data enable
+if wait_for 30 "location.host === 'qr.saisanith.in' && location.pathname !== '/offline.html' && document.readyState === 'complete'"; then ok "Reconnects by itself when back online"; else bad "Reconnects by itself when back online"; fi
 
 echo "RESULT $pass passed, $fail failed" | tee -a "$LOG"
 [ "$fail" -eq 0 ]

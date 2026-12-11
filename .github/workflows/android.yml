@@ -74,11 +74,13 @@ jobs:
           VERSION=$(node -p "require('../package.json').version")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease bundleRelease \
+          ./gradlew --no-daemon assembleRelease bundleRelease assembleDebug \
             -PversionCode=${{ github.run_number }} -PversionName="$VERSION"
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk ../dist/qr-studio.apk
           cp app/build/outputs/bundle/release/app-release.aab ../dist/qr-studio.aab
+          # Same code with WebView debugging on, for the emulator test only (not published).
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/qr-studio-debug.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs ../dist/qr-studio.apk | tee ../dist/signature.txt
           "$BT/aapt2" dump badging ../dist/qr-studio.apk | head -5 | tee ../dist/badging.txt
@@ -101,6 +103,10 @@ jobs:
           name: qr-studio-android
           path: mobile/dist
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -118,7 +124,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash mobile/scripts/emulator-smoke.sh mobile/dist/qr-studio.apk mobile/smoke
+          script: bash mobile/scripts/emulator-smoke.sh mobile/dist mobile/smoke
 
       - uses: actions/upload-artifact@v4
         if: always()

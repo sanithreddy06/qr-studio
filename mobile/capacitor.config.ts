@@ -25,7 +25,8 @@ const config: CapacitorConfig = {
   android: {
     // Chrome 89+ WebView: everything the web app uses (container queries need 105+).
     minWebViewVersion: 105,
-    webContentsDebuggingEnabled: false,
+    // Left unset on purpose: Capacitor enables WebView debugging only in debug
+    // builds (used by the CI emulator test), never in the release APK.
   },
   plugins: {
     SystemBars: {
