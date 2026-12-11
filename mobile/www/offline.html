@@ -40,6 +40,10 @@
     function retry() { location.replace(HOME); }
     document.getElementById("retry").addEventListener("click", retry);
     window.addEventListener("online", retry);
+    // The "online" event isn't reliable in Android WebView, so also probe the site.
+    setInterval(function () {
+      fetch("/robots.txt", { cache: "no-store" }).then(function (r) { if (r.ok) retry(); }).catch(function () {});
+    }, 4000);
   </script>
 </body>
 </html>

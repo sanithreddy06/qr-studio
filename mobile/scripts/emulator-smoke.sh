@@ -44,6 +44,13 @@ if wait_for 30 "location.host === 'qr.saisanith.in' && document.readyState === '
 if wait_for 10 "!!(window.__qrStudioNative && window.Capacitor && window.Capacitor.Plugins.QRNative)"; then ok "Native bridge + shim present"; else bad "Native bridge + shim present"; fi
 note "user agent: $(js 'navigator.userAgent' 2>/dev/null)"
 
+# Record what reaches the native side, to explain any failure below.
+js "(() => { const p = Capacitor.Plugins.QRNative, orig = p.saveFile; window.__saves = [];
+  p.saveFile = (o) => { const e = { name: o.filename, mime: o.mimeType, bytes: (o.data || '').length };
+    window.__saves.push(e); return orig(o).then(r => (e.ok = r, r), err => { e.err = String(err && err.message || err); throw err; }); };
+  window.__errors = []; addEventListener('error', ev => __errors.push(String(ev.message)));
+  addEventListener('unhandledrejection', ev => __errors.push(String(ev.reason))); return true; })()" > /dev/null
+
 # Fill the website field and press "Download PNG".
 js "(() => { const i = [...document.querySelectorAll('input')].find(e => /example\\.com/.test(e.placeholder));
   if (!i) return false;
@@ -51,10 +58,13 @@ js "(() => { const i = [...document.querySelectorAll('input')].find(e => /exampl
   i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()" > /dev/null
 sleep 2
 if wait_for 20 "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim())); return !!b && !b.disabled; })()"; then
-  js "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim())); b.scrollIntoView({ block: 'center' }); b.click(); return true; })()" > /dev/null
+  js "(() => { const b = [...document.querySelectorAll('button')].find(b => /^Download PNG/.test(b.textContent.trim()) && b.offsetParent); b.scrollIntoView({ block: 'center' }); b.click(); return true; })()" > /dev/null
   sleep 1; shot 02-phone-download-toast; sleep 4
   files=$(adb shell ls "/sdcard/Download/QR\ Studio/" 2>/dev/null | tr -d '\r')
   note "Downloads/QR Studio: $files"
+  note "buttons: $(js "[...document.querySelectorAll('button')].filter(b => /^Download PNG/.test(b.textContent.trim())).map(b => ({ disabled: b.disabled, visible: !!b.offsetParent })).map(JSON.stringify).join(' ')")"
+  note "native saves: $(js 'JSON.stringify(window.__saves)')  errors: $(js 'JSON.stringify(window.__errors)')"
+  note "toasts: $(js "[...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText.replace(/\\s+/g, ' ')).join(' | ')")"
   if echo "$files" | grep -qi "\.png"; then ok "Download PNG saves to Downloads/QR Studio"; else bad "Download PNG saves to Downloads/QR Studio"; fi
 else
   bad "Download PNG button ready"
