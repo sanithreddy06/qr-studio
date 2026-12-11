@@ -1,0 +1,21 @@
+{
+  "name": "qr-studio-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android app for QR Studio (Capacitor shell around https://qr.saisanith.in)",
+  "scripts": {
+    "sync": "cap sync android",
+    "assets": "node scripts/generate-icons.mjs",
+    "build:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "build:release": "cap sync android && cd android && ./gradlew assembleRelease bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  }
+}

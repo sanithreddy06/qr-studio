@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="qr_background">#FAF9F7</color>
+    <color name="colorPrimary">#3048D8</color>
+    <color name="colorPrimaryDark">#1A1917</color>
+    <color name="colorAccent">#3048D8</color>
+</resources>

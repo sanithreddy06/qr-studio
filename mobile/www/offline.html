@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>QR Studio · Offline</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center;
+      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+               max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      background: #faf9f7; color: #1a1917;
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { width: 100%; max-width: 26rem; text-align: center; }
+    img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 2px 4px rgb(26 25 23 / .04), 0 24px 48px -24px rgb(26 25 23 / .18); }
+    h1 { font-size: 1.375rem; margin: 20px 0 6px; letter-spacing: -0.01em; }
+    p { margin: 0 0 24px; color: #5c5a55; }
+    button {
+      appearance: none; border: 0; border-radius: 999px; padding: 12px 28px; min-height: 48px;
+      background: #1a1917; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button:active { transform: scale(.98); }
+    small { display: block; margin-top: 16px; color: #8a877f; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyOSAyOSIgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiPjxyZWN0IHdpZHRoPSIyOSIgaGVpZ2h0PSIyOSIgcng9IjUuODAiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBmaWxsPSIjMWExOTE3IiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiIGQ9Ik0xMiAyaDF2MWgtMXpNMTUgMmgxdjFoLTF6TTE4IDJoMXYxaC0xek0xMSAzaDF2MWgtMXpNMTcgM2gxdjFoLTF6TTEwIDRoMXYxaC0xek0xMiA0aDF2MWgtMXpNMTMgNGgxdjFoLTF6TTE0IDRoMXYxaC0xek0xNiA0aDF2MWgtMXpNMTggNGgxdjFoLTF6TTEwIDVoMXYxaC0xek0xMSA1aDF2MWgtMXpNMTUgNWgxdjFoLTF6TTE2IDVoMXYxaC0xek0xMCA2aDF2MWgtMXpNMTIgNmgxdjFoLTF6TTE2IDZoMXYxaC0xek0xOCA2aDF2MWgtMXpNMTAgN2gxdjFoLTF6TTExIDdoMXYxaC0xek0xMiA3aDF2MWgtMXpNMTMgN2gxdjFoLTF6TTE2IDdoMXYxaC0xek0xNyA3aDF2MWgtMXpNMTggN2gxdjFoLTF6TTEwIDhoMXYxaC0xek0xMiA4aDF2MWgtMXpNMTQgOGgxdjFoLTF6TTE2IDhoMXYxaC0xek0xOCA4aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTExIDloMXYxaC0xek0xMiA5aDF2MWgtMXpNMTQgOWgxdjFoLTF6TTE3IDloMXYxaC0xek0yIDEwaDF2MWgtMXpNNCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTggMTBoMXYxaC0xek0xMiAxMGgxdjFoLTF6TTEzIDEwaDF2MWgtMXpNMTQgMTBoMXYxaC0xek0xNSAxMGgxdjFoLTF6TTE2IDEwaDF2MWgtMXpNMTcgMTBoMXYxaC0xek0yMCAxMGgxdjFoLTF6TTIxIDEwaDF2MWgtMXpNMjIgMTBoMXYxaC0xek0yMyAxMGgxdjFoLTF6TTI0IDEwaDF2MWgtMXpNMiAxMWgxdjFoLTF6TTcgMTFoMXYxaC0xek0xMCAxMWgxdjFoLTF6TTEyIDExaDF2MWgtMXpNMTMgMTFoMXYxaC0xek0xNSAxMWgxdjFoLTF6TTE4IDExaDF2MWgtMXpNMTkgMTFoMXYxaC0xek0yMSAxMWgxdjFoLTF6TTI1IDExaDF2MWgtMXpNMyAxMmgxdjFoLTF6TTQgMTJoMXYxaC0xek03IDEyaDF2MWgtMXpNOCAxMmgxdjFoLTF6TTExIDEyaDF2MWgtMXpNMTIgMTJoMXYxaC0xek0xNCAxMmgxdjFoLTF6TTE3IDEyaDF2MWgtMXpNMTggMTJoMXYxaC0xek0yMCAxMmgxdjFoLTF6TTIxIDEyaDF2MWgtMXpNMjMgMTJoMXYxaC0xek0yNSAxMmgxdjFoLTF6TTI2IDEyaDF2MWgtMXpNNCAxM2gxdjFoLTF6TTYgMTNoMXYxaC0xek0xMCAxM2gxdjFoLTF6TTExIDEzaDF2MWgtMXpNMTIgMTNoMXYxaC0xek0yNiAxM2gxdjFoLTF6TTUgMTRoMXYxaC0xek03IDE0aDF2MWgtMXpNOCAxNGgxdjFoLTF6TTkgMTRoMXYxaC0xek0xMCAxNGgxdjFoLTF6TTEyIDE0aDF2MWgtMXpNMTQgMTRoMXYxaC0xek0xNSAxNGgxdjFoLTF6TTE3IDE0aDF2MWgtMXpNMTggMTRoMXYxaC0xek0yMCAxNGgxdjFoLTF6TTIxIDE0aDF2MWgtMXpNMjIgMTRoMXYxaC0xek0yNCAxNGgxdjFoLTF6TTI1IDE0aDF2MWgtMXpNMjYgMTRoMXYxaC0xek0yIDE1aDF2MWgtMXpNMyAxNWgxdjFoLTF6TTcgMTVoMXYxaC0xek05IDE1aDF2MWgtMXpNMTAgMTVoMXYxaC0xek0xMiAxNWgxdjFoLTF6TTE1IDE1aDF2MWgtMXpNMTggMTVoMXYxaC0xek0yMSAxNWgxdjFoLTF6TTIzIDE1aDF2MWgtMXpNMjUgMTVoMXYxaC0xek0yIDE2aDF2MWgtMXpNOCAxNmgxdjFoLTF6TTExIDE2aDF2MWgtMXpNMTIgMTZoMXYxaC0xek0xMyAxNmgxdjFoLTF6TTE0IDE2aDF2MWgtMXpNMTUgMTZoMXYxaC0xek0xNiAxNmgxdjFoLTF6TTE3IDE2aDF2MWgtMXpNMTggMTZoMXYxaC0xek0xOSAxNmgxdjFoLTF6TTIxIDE2aDF2MWgtMXpNMjIgMTZoMXYxaC0xek0yMyAxNmgxdjFoLTF6TTI1IDE2aDF2MWgtMXpNMjYgMTZoMXYxaC0xek0yIDE3aDF2MWgtMXpNNCAxN2gxdjFoLTF6TTcgMTdoMXYxaC0xek05IDE3aDF2MWgtMXpNMTAgMTdoMXYxaC0xek0xMiAxN2gxdjFoLTF6TTEzIDE3aDF2MWgtMXpNMTcgMTdoMXYxaC0xek0yMSAxN2gxdjFoLTF6TTIyIDE3aDF2MWgtMXpNMjYgMTdoMXYxaC0xek0yIDE4aDF2MWgtMXpNNiAxOGgxdjFoLTF6TTggMThoMXYxaC0xek05IDE4aDF2MWgtMXpNMTAgMThoMXYxaC0xek0xMyAxOGgxdjFoLTF6TTE1IDE4aDF2MWgtMXpNMTYgMThoMXYxaC0xek0xOCAxOGgxdjFoLTF6TTE5IDE4aDF2MWgtMXpNMjAgMThoMXYxaC0xek0yMSAxOGgxdjFoLTF6TTIyIDE4aDF2MWgtMXpNMjQgMThoMXYxaC0xek0xMCAxOWgxdjFoLTF6TTExIDE5aDF2MWgtMXpNMTQgMTloMXYxaC0xek0xNSAxOWgxdjFoLTF6TTE3IDE5aDF2MWgtMXpNMTggMTloMXYxaC0xek0yMiAxOWgxdjFoLTF6TTIzIDE5aDF2MWgtMXpNMTIgMjBoMXYxaC0xek0xOCAyMGgxdjFoLTF6TTIwIDIwaDF2MWgtMXpNMjIgMjBoMXYxaC0xek0yNCAyMGgxdjFoLTF6TTI1IDIwaDF2MWgtMXpNMjYgMjBoMXYxaC0xek0xMCAyMWgxdjFoLTF6TTExIDIxaDF2MWgtMXpNMTIgMjFoMXYxaC0xek0xNCAyMWgxdjFoLTF6TTE2IDIxaDF2MWgtMXpNMTggMjFoMXYxaC0xek0yMiAyMWgxdjFoLTF6TTIzIDIxaDF2MWgtMXpNMjUgMjFoMXYxaC0xek0xMCAyMmgxdjFoLTF6TTE0IDIyaDF2MWgtMXpNMTUgMjJoMXYxaC0xek0xNiAyMmgxdjFoLTF6TTE3IDIyaDF2MWgtMXpNMTggMjJoMXYxaC0xek0xOSAyMmgxdjFoLTF6TTIwIDIyaDF2MWgtMXpNMjEgMjJoMXYxaC0xek0yMiAyMmgxdjFoLTF6TTI0IDIyaDF2MWgtMXpNMjUgMjJoMXYxaC0xek0yNiAyMmgxdjFoLTF6TTEwIDIzaDF2MWgtMXpNMTIgMjNoMXYxaC0xek0xNSAyM2gxdjFoLTF6TTE5IDIzaDF2MWgtMXpNMjAgMjNoMXYxaC0xek0yMiAyM2gxdjFoLTF6TTIzIDIzaDF2MWgtMXpNMjQgMjNoMXYxaC0xek0yNSAyM2gxdjFoLTF6TTI2IDIzaDF2MWgtMXpNMTAgMjRoMXYxaC0xek0xMSAyNGgxdjFoLTF6TTEzIDI0aDF2MWgtMXpNMTQgMjRoMXYxaC0xek0xNSAyNGgxdjFoLTF6TTE2IDI0aDF2MWgtMXpNMTcgMjRoMXYxaC0xek0xOSAyNGgxdjFoLTF6TTIzIDI0aDF2MWgtMXpNMjQgMjRoMXYxaC0xek0yNiAyNGgxdjFoLTF6TTExIDI1aDF2MWgtMXpNMTIgMjVoMXYxaC0xek0xMyAyNWgxdjFoLTF6TTE3IDI1aDF2MWgtMXpNMTggMjVoMXYxaC0xek0yMCAyNWgxdjFoLTF6TTIxIDI1aDF2MWgtMXpNMjIgMjVoMXYxaC0xek0yMyAyNWgxdjFoLTF6TTI2IDI1aDF2MWgtMXpNMTAgMjZoMXYxaC0xek0xMyAyNmgxdjFoLTF6TTE0IDI2aDF2MWgtMXpNMTkgMjZoMXYxaC0xek0yMSAyNmgxdjFoLTF6TTIyIDI2aDF2MWgtMXpNMjMgMjZoMXYxaC0xek0yNCAyNmgxdjFoLTF6TTI1IDI2aDF2MWgtMXpNMjYgMjZoMXYxaC0xeiIvPjxwYXRoIGZpbGw9IiMxYTE5MTciIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQgMmgzYTIgMiAwIDAgMSAyIDJ2M2EyIDIgMCAwIDEtMiAyaC0zYTIgMiAwIDAgMS0yLTJ2LTNhMiAyIDAgMCAxIDItMnpNNC4yIDNoMi42YTEuMiAxLjIgMCAwIDEgMS4yIDEuMnYyLjZhMS4yIDEuMiAwIDAgMS0xLjIgMS4yaC0yLjZhMS4yIDEuMiAwIDAgMS0xLjItMS4ydi0yLjZhMS4yIDEuMiAwIDAgMSAxLjItMS4yeiIvPjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIHJ4PSIwLjkiIGZpbGw9IiMzMDQ4ZDgiLz48cGF0aCBmaWxsPSIjMWExOTE3IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMiAyaDNhMiAyIDAgMCAxIDIgMnYzYTIgMiAwIDAgMS0yIDJoLTNhMiAyIDAgMCAxLTItMnYtM2EyIDIgMCAwIDEgMi0yek0yMi4yIDNoMi42YTEuMiAxLjIgMCAwIDEgMS4yIDEuMnYyLjZhMS4yIDEuMiAwIDAgMS0xLjIgMS4yaC0yLjZhMS4yIDEuMiAwIDAgMS0xLjItMS4ydi0yLjZhMS4yIDEuMiAwIDAgMSAxLjItMS4yeiIvPjxyZWN0IHg9IjIyIiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIzIiByeD0iMC45IiBmaWxsPSIjMzA0OGQ4Ii8+PHBhdGggZmlsbD0iIzFhMTkxNyIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNCAyMGgzYTIgMiAwIDAgMSAyIDJ2M2EyIDIgMCAwIDEtMiAyaC0zYTIgMiAwIDAgMS0yLTJ2LTNhMiAyIDAgMCAxIDItMnpNNC4yIDIxaDIuNmExLjIgMS4yIDAgMCAxIDEuMiAxLjJ2Mi42YTEuMiAxLjIgMCAwIDEtMS4yIDEuMmgtMi42YTEuMiAxLjIgMCAwIDEtMS4yLTEuMnYtMi42YTEuMiAxLjIgMCAwIDEgMS4yLTEuMnoiLz48cmVjdCB4PSI0IiB5PSIyMiIgd2lkdGg9IjMiIGhlaWdodD0iMyIgcng9IjAuOSIgZmlsbD0iIzMwNDhkOCIvPjwvc3ZnPgo=" alt="" />
+    <h1>You're offline</h1>
+    <p>QR Studio needs an internet connection to load. Your saved designs and history are still on this device.</p>
+    <button id="retry" type="button">Try again</button>
+    <small id="hint">We'll reconnect automatically when you're back online.</small>
+  </main>
+  <script>
+    var HOME = "https://qr.saisanith.in/";
+    function retry() { location.replace(HOME); }
+    document.getElementById("retry").addEventListener("click", retry);
+    window.addEventListener("online", retry);
+    // The "online" event isn't reliable in Android WebView, so also probe the site.
+    setInterval(function () {
+      fetch("/robots.txt", { cache: "no-store" }).then(function (r) { if (r.ok) retry(); }).catch(function () {});
+    }, 4000);
+  </script>
+</body>
+</html>
