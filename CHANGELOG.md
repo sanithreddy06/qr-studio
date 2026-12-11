@@ -2,6 +2,12 @@
 
 All notable changes to QR Studio are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Android app (`mobile/`). A Capacitor app that opens the live site, so every feature matches the web and updates without a new APK. Exports save to Downloads/QR Studio, "Copy image" and copy-link use the Android clipboard, the share sheet works, the back button walks the site's history, and an offline screen reconnects by itself. Layout reflows in place on rotate, fold/unfold, split screen and tablet windows. GitHub Actions builds the APK and App Bundle, tests them on an emulator at phone, foldable and tablet sizes, and publishes them as a GitHub release.
+
 ## [1.3.0] - 2026-12-09
 
 ### Added
