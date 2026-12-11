@@ -50,7 +50,7 @@ jobs:
         run: |
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-37" > /dev/null || echo "::warning::platform 37 install failed; Gradle will try"
+          "$SDKM" --install "platforms;android-37.0" > /dev/null || echo "::warning::platform 37 install failed; Gradle will try"
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Install and sync Capacitor
