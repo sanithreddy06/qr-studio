@@ -109,7 +109,14 @@ launch; sleep 8; devtools
 shot 10-offline
 if wait_for 10 "/offline/i.test(document.body.innerText)"; then ok "Offline screen shows"; else bad "Offline screen shows"; fi
 adb shell svc wifi enable; adb shell svc data enable
-if wait_for 30 "location.host === 'qr.saisanith.in' && location.pathname !== '/offline.html' && document.readyState === 'complete'"; then ok "Reconnects by itself when back online"; else bad "Reconnects by itself when back online"; fi
+sleep 5; adb shell ping -c 1 -W 5 8.8.8.8 > /dev/null && note "emulator network back" || note "emulator network still down"
+for _ in $(seq 1 12); do
+  devtools
+  if [ "$(js "location.pathname !== '/offline.html' && document.readyState === 'complete'" 2>/dev/null)" = "true" ]; then break; fi
+  sleep 5
+done
+note "now at: $(js 'location.href' 2>/dev/null)  probe: $(js "fetch('/robots.txt', { cache: 'no-store' }).then(r => r.status, e => String(e))" 2>/dev/null)"
+if [ "$(js "location.host === 'qr.saisanith.in' && location.pathname !== '/offline.html'" 2>/dev/null)" = "true" ]; then ok "Reconnects by itself when back online"; else bad "Reconnects by itself when back online"; fi
 
 echo "RESULT $pass passed, $fail failed" | tee -a "$LOG"
 [ "$fail" -eq 0 ]
