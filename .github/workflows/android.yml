@@ -46,10 +46,12 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK platform
-        run: yes | sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools" > /dev/null
+      - name: Android SDK (preinstalled on the runner)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" > /dev/null || echo "::warning::platform 37 install failed; Gradle will try"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Install and sync Capacitor
         run: |
@@ -77,8 +79,9 @@ jobs:
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk ../dist/qr-studio.apk
           cp app/build/outputs/bundle/release/app-release.aab ../dist/qr-studio.aab
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs ../dist/qr-studio.apk | tee ../dist/signature.txt
-          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging ../dist/qr-studio.apk | head -5 | tee ../dist/badging.txt
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs ../dist/qr-studio.apk | tee ../dist/signature.txt
+          "$BT/aapt2" dump badging ../dist/qr-studio.apk | head -5 | tee ../dist/badging.txt
           sha256sum ../dist/qr-studio.apk | tee ../dist/qr-studio.apk.sha256
 
       - uses: actions/upload-artifact@v4
